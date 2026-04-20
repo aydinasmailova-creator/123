@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Падышалык Кыргызстан — Тарых Оюну</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Noto+Sans:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a1208;
+    --bg2: #241a0d;
+    --bg3: #2e2210;
+    --gold: #c9a43a;
+    --gold2: #e8c86a;
+    --rust: #b84a1e;
+    --teal: #1d7a5f;
+    --blue: #1e5fa0;
+    --text: #f0e6cc;
+    --text2: #a8956e;
+    --border: rgba(201,164,58,0.25);
+  }
+
+  body {
+    font-family: 'Noto Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 600;
+    color: var(--gold2);
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+
+  .cell {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 3px;
+    min-height: 72px;
+    font-size: 9px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    position: relative;
+    background: var(--bg2);
+    color: var(--text2);
+    cursor: default;
+    transition: border-color 0.2s;
+  }
+  .cell.start  { background: #1a2e1a; border-color: rgba(29,122,95,0.5); color: #6fcca0; }
+  .cell.finish { background: #1a2040; border-color: rgba(30,95,160,0.5); color: #7ab4e8; }
+  .cell.tax    { background: #2e1a14; border-color: rgba(184,74,30,0.4); color: #e08060; }
+  .cell.land   { background: #2a2010; border-color: rgba(201,164,58,0.35); color: #c9a43a; }
+  .cell.event  { background: #1e1e2e; border-color: rgba(120,100,200,0.4); color: #a090e0; }
+  .cell.chance { background: #221830; border-color: rgba(180,60,120,0.4); color: #d080b0; }
+
+  .cell .icon { font-size: 20px; line-height: 1; }
+  .cell .cname { font-size: 9px; line-height: 1.25; font-weight: 500; }
+
+  .player {
+    width: 16px; height: 16px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; font-weight: 600; color: white;
+    position: absolute;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    font-family: 'Oswald', sans-serif;
+    z-index: 2;
+  }
+  .p0 { background: #c94020; top: 4px; left: 4px; }
+  .p1 { background: #1e5fa0; top: 4px; right: 4px; }
+  .p2 { background: #1d7a5f; bottom: 4px; left: 4px; }
+  .p3 { background: #8a6010; bottom: 4px; right: 4px; }
+
+  .bottom-area {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 12px;
+  }
+
+  .dice-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .dice {
+    width: 56px; height: 56px;
+    background: var(--bg3);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 0 12px rgba(201,164,58,0.15);
+  }
+  .dice.rolling { animation: shake 0.3s ease; }
+  @keyframes shake {
+    0%,100% { transform: rotate(0deg); }
+    25% { transform: rotate(-15deg) scale(1.1); }
+    75% { transform: rotate(15deg) scale(1.1); }
+  }
+
+  .players-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .players-card h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .prow {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 0;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(201,164,58,0.1);
+  }
+  .prow:last-child { border-bottom: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .pmoney { margin-left: auto; font-weight: 500; font-family: 'Oswald', sans-serif; font-size: 13px; }
+
+  .log-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-width: 160px;
+  }
+  .log-card h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .log-entry { font-size: 11px; color: var(--text2); padding: 2px 0; border-bottom: 1px solid rgba(201,164,58,0.08); line-height: 1.4; }
+
+  .turn-area {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  #turn-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    color: var(--gold2);
+    display: block;
+  }
+  #sub-label { font-size: 11px; color: var(--text2); display: block; margin-top: 2px; }
+
+  .btn {
+    padding: 8px 18px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    font-weight: 500;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--gold2);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: rgba(201,164,58,0.12); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+  .btn.small { padding: 5px 12px; font-size: 11px; border-color: var(--text2); color: var(--text2); }
+  .btn.small:hover { background: rgba(255,255,255,0.05); }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(201,164,58,0.12);
+  }
+  .modal h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    color: var(--gold2);
+    margin-bottom: 10px;
+  }
+  .modal p { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 14px; }
+  .effect-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .effect-badge.pos { background: #1a2e1a; color: #6fcca0; border: 1px solid rgba(29,122,95,0.5); }
+  .effect-badge.neg { background: #2e1a14; color: #e08060; border: 1px solid rgba(184,74,30,0.4); }
+  .effect-badge.neu { background: #1e1e2e; color: #a090e0; border: 1px solid rgba(120,100,200,0.4); }
+
+  .winner-box {
+    text-align: center;
+    padding: 10px 0;
+  }
+  .winner-box h2 { font-family:'Oswald',sans-serif; font-size:22px; color:var(--gold2); margin-bottom:8px; }
+  .winner-box p { color:var(--text2); font-size:13px; line-height:1.6; }
+  .trophy { font-size: 48px; margin-bottom: 10px; display: block; }
+
+  .header-row {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px;
+  }
+  .ornament { color: var(--gold); font-size: 18px; opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<div class="header-row">
+  <span class="ornament">✦</span>
+  <h1>Падышалык Кыргызстан</h1>
+  <span class="ornament">✦</span>
+</div>
+<div class="subtitle">Тарых оюну · 2–4 окуучу · Башталыш капитал: 200 сом</div>
+
+<div class="board" id="board"></div>
+
+<div class="bottom-area">
+  <div class="dice-wrap">
+    <div class="dice" id="dice">🎲</div>
+    <button class="btn" id="roll-btn" onclick="rollDice()">Ыргыт</button>
+    <button class="btn small" onclick="resetGame()">Кайра</button>
+  </div>
+
+  <div>
+    <div class="turn-area">
+      <span id="turn-label">1-оюнчунун кезеги</span>
+      <span id="sub-label">Кубик ыргыт</span>
+    </div>
+    <div class="players-card">
+      <h3>Оюнчулар</h3>
+      <div id="player-list"></div>
+    </div>
+  </div>
+
+  <div class="log-card">
+    <h3>Окуялар</h3>
+    <div id="log"></div>
+  </div>
+</div>
+
+<div id="modal-area"></div>
+
+<script>
+const CELLS = [
+  {type:'start', icon:'🏁', name:'Башталыш\n1865'},
+  {type:'event', icon:'📜', name:'Туркестан\nоблас', desc:'1865-жылы 17-февралда Түркстан областы түзүлдү. Ысык-Көл, Чүй, Талас, Теңир-Тоо өрөөндөрү кошулду.', effect:0, label:'Маалымат'},
+  {type:'land', icon:'🌾', name:'Жер\nтартылды', desc:'Падыша өкмөтү жергиликтүү кыргыздардан жерди тартып алып, Россиядан келген дыйкандарга берди.', effect:-30, label:'-30 сом'},
+  {type:'tax', icon:'💰', name:'Түтүн\nсалыгы', desc:'Көчмөн кыргыздар түтүн башына 2 сом 75 тыйын салык төлөөгө милдеттендирилген.', effect:-25, label:'-25 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'land', icon:'🏘️', name:'Орус\nкыштагы', desc:'1896-жылы Пишпек жана Прежевальск уездеринде 26 орус кыштагы пайда болду.', effect:-20, label:'-20 сом'},
+  {type:'event', icon:'⚖️', name:'Талаа\nжобосу', desc:'1891-жылы "талаа жобосу" кабыл алынды. Кыргыздар көчкөн жерлер мамлекеттик деп жарыяланды.', effect:-15, label:'-15 сом'},
+  {type:'tax', icon:'🐑', name:'Мал\nсалыгы', desc:'Жайылган ар бир малдын туягына да салык алынган. Жер мамлекеттики деп эсептелген.', effect:-20, label:'-20 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'event', icon:'🏛️', name:'Болуштук\nбашкаруу', desc:'73 болуштукка бөлүнгөн. Болуштуктар 3 жылдык мөөнөткө шайланган. Жергиликтүү башкаруу сакталды.', effect:10, label:'+10 сом'},
+  {type:'land', icon:'💧', name:'Сугат\nжер', desc:'Россиядан келген дыйкандарга суусу мол, дыйканчылыкка ыңгайлуу жерлер берилди.', effect:-25, label:'-25 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'tax', icon:'🍎', name:'Таңаптык\nсалык', desc:'Мөмө-жемиш өстүрүлгөн жерлерге таңаптык салык салынды. Отурукташкан калк эки салык төлөгөн.', effect:-15, label:'-15 сом'},
+  {type:'event', icon:'🚂', name:'Капи-\nтализм', desc:'Падышачылык саясатынын натыйжасында Кыргызстанда капиталисттик мамилелер калыптана баштады.', effect:15, label:'+15 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'land', icon:'📋', name:'Жер\nмамлекеттики', desc:'Кыргыздар көчүп жүргөн жерлердин баарын падыша өкмөтү мамлекеттик деп жарыялады.', effect:-30, label:'-30 сом'},
+  {type:'tax', icon:'🌾', name:'Харааж\nсалыгы', desc:'Эгин аянтарына харааж салыгы салынды. Жергиликтүү калктын жакырлануусу күчөдү.', effect:-20, label:'-20 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'event', icon:'🔑', name:'Аскер\nбашкаруу', desc:'Областтар менен уезддердин башында падыша офицерлери турду. Башкаруу аскердик мүнөздө болду.', effect:-10, label:'-10 сом'},
+  {type:'event', icon:'📚', name:'Жаңы\nмыйзам', desc:'Башкарууда баш аламандыкка тыюу салынды. Россиялык мыйзамдар иштей баштады.', effect:10, label:'+10 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'land', icon:'🏔️', name:'Теңир-Тоо\nкаратылды', desc:'Теңир-Тоо аймагы да падыша өкмөтүнүн карамагына өтүп, башкаруу системасы кеңейди.', effect:-15, label:'-15 сом'},
+  {type:'tax', icon:'👤', name:'Старчын\nсалыгы', desc:'Болуштуктарды башкарган старчындар жергиликтүү жерде салык жыйнаган.', effect:-10, label:'-10 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'event', icon:'🌍', name:'Колония\nсаясаты', desc:'Россиянын борбордук бөлүктөрүнөн жерсиз дыйкандар Кыргызстанга көчүрүлө баштады.', effect:-20, label:'-20 сом'},
+  {type:'event', icon:'🏗️', name:'Башкар-\nмалык', desc:'Жаңы дыйкандарды отурукташтыруу боюнча атайын башкармалыктар түзүлдү.', effect:5, label:'+5 сом'},
+  {type:'chance', icon:'🎯', name:'Шанс', desc:'', effect:0, label:''},
+  {type:'land', icon:'🌱', name:'Жер\nколония', desc:'Орус, украин дыйкандарга жергиликтүү калктан жерлер тартылып берилди.', effect:-25, label:'-25 сом'},
+  {type:'finish', icon:'🏆', name:'Финал\n1916'}
+];
+
+const CHANCE = [
+  {desc:'Кыргыздардын жерин сактап калдың!', effect:40, label:'+40 сом'},
+  {desc:'Орус соодагер менен соода кылдың.', effect:25, label:'+25 сом'},
+  {desc:'Сот иши жеңилдик менен чечилди.', effect:20, label:'+20 сом'},
+  {desc:'Болуштукка шайланылды!', effect:30, label:'+30 сом'},
+  {desc:'Кар жааган, мал жоготтуң.', effect:-35, label:'-35 сом'},
+  {desc:'Кошумча салык жарыяланды!', effect:-40, label:'-40 сом'},
+  {desc:'Жер тартылып алынды.', effect:-30, label:'-30 сом'},
+  {desc:'Дарыяны кечип мал өткөрдүң.', effect:15, label:'+15 сом'},
+];
+
+const COLORS = ['#c94020','#1e5fa0','#1d7a5f','#8a6010'];
+const NAMES = ['1-оюнчу','2-оюнчу','3-оюнчу','4-оюнчу'];
+const NUM = 4;
+
+let players, cur, log, gameOver;
+
+function resetGame() {
+  players = Array.from({length:NUM},(_,i)=>({pos:0,money:200,active:true,name:NAMES[i]}));
+  cur = 0; log = []; gameOver = false;
+  document.getElementById('roll-btn').disabled = false;
+  document.getElementById('modal-area').innerHTML = '';
+  renderAll();
+}
+
+function renderBoard() {
+  const b = document.getElementById('board');
+  b.innerHTML = '';
+  CELLS.forEach((cell,i) => {
+    const d = document.createElement('div');
+    d.className = 'cell ' + cell.type;
+    players.filter(p=>p.active&&p.pos===i).forEach(p=>{
+      const pd = document.createElement('div');
+      pd.className = 'player p'+players.indexOf(p);
+      pd.textContent = players.indexOf(p)+1;
+      d.appendChild(pd);
+    });
+    d.innerHTML += `<div class="icon">${cell.icon}</div><div class="cname">${cell.name.replace('\n','<br>')}</div>`;
+    b.appendChild(d);
+  });
+}
+
+function renderPlayers() {
+  document.getElementById('player-list').innerHTML = players.map((p,i)=>`
+    <div class="prow" style="${!p.active?'opacity:0.35':''}">
+      <div class="dot" style="background:${COLORS[i]}"></div>
+      <span style="font-size:12px">${p.name}</span>
+      ${!p.active?'<span style="font-size:10px;color:#a08060;margin-left:2px">✗</span>':''}
+      <span class="pmoney" style="color:${p.money<50?'#e08060':COLORS[i]}">${p.money}с</span>
+    </div>`).join('');
+}
+
+function renderLog() {
+  document.getElementById('log').innerHTML = log.slice(-5).reverse().map(l=>`<div class="log-entry">${l}</div>`).join('');
+}
+
+function renderAll() {
+  renderBoard(); renderPlayers(); renderLog();
+  if (!gameOver) {
+    const p = players[cur];
+    document.getElementById('turn-label').textContent = p.name + 'нын кезеги';
+    document.getElementById('sub-label').textContent = 'Капитал: ' + p.money + ' сом';
+  }
+}
+
+function showModal(title, desc, effect, label, etype, onClose) {
+  document.getElementById('modal-area').innerHTML = `
+    <div class="overlay">
+      <div class="modal">
+        <h2>${title}</h2>
+        <p>${desc}</p>
+        <div class="effect-badge ${etype}">${label}</div><br>
+        <button class="btn" id="ok-btn">Түшүндүм →</button>
+      </div>
+    </div>`;
+  document.getElementById('ok-btn').onclick = () => { document.getElementById('modal-area').innerHTML=''; onClose(); };
+}
+
+function showWinner(w) {
+  document.getElementById('modal-area').innerHTML = `
+    <div class="overlay">
+      <div class="modal">
+        <div class="winner-box">
+          <span class="trophy">🏆</span>
+          <h2>${w.name} жеңди!</h2>
+          <p>Капитал: ${w.money} сом<br><br>Падышалык Кыргызстандын тарыхын үйрөндүңөр!</p>
+          <br><button class="btn" onclick="resetGame()">Кайра ойноо</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function rollDice() {
+  if (gameOver) return;
+  const p = players[cur];
+  if (!p.active) { nextTurn(); return; }
+  const roll = Math.floor(Math.random()*6)+1;
+  const faces = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+  const dEl = document.getElementById('dice');
+  dEl.textContent = faces[roll];
+  dEl.classList.add('rolling');
+  setTimeout(()=>dEl.classList.remove('rolling'),300);
+  document.getElementById('roll-btn').disabled = true;
+
+  p.pos = Math.min(p.pos + roll, CELLS.length - 1);
+  const cell = CELLS[p.pos];
+  let title, desc, effect, label, etype;
+
+  if (cell.type === 'chance') {
+    const ch = CHANCE[Math.floor(Math.random()*CHANCE.length)];
+    title = '🎯 Шанс картасы'; desc = ch.desc; effect = ch.effect; label = ch.label;
+    etype = effect>=0?'pos':'neg';
+  } else if (cell.type === 'finish') {
+    title = '🏆 Финишке жеттиң!'; desc = 'Тарых оюнун аяктадың!';
+    effect = 50; label = '+50 сом бонус'; etype = 'pos';
+  } else {
+    title = cell.icon + ' ' + cell.name.replace('\n',' ');
+    desc = cell.desc || ''; effect = cell.effect; label = cell.label || '0';
+    etype = effect>0?'pos':effect<0?'neg':'neu';
+  }
+
+  log.push(`${p.name}: ${cell.name.replace('\n',' ')} ${label}`);
+  renderBoard();
+
+  showModal(title, desc, effect, label, etype, ()=>{
+    p.money += effect;
+    if (p.money <= 0) { p.money=0; p.active=false; log.push(`${p.name} оюндан чыкты!`); }
+    renderPlayers(); renderLog();
+
+    const active = players.filter(pl=>pl.active);
+    if (active.length===1) { gameOver=true; showWinner(active[0]); return; }
+    if (p.pos >= CELLS.length-1) { gameOver=true; showWinner(p); return; }
+    nextTurn();
+  });
+}
+
+function nextTurn() {
+  do { cur=(cur+1)%NUM; } while(!players[cur].active);
+  renderAll();
+  document.getElementById('roll-btn').disabled = false;
+}
+
+resetGame();
+</script>
+</body>
+</html>
